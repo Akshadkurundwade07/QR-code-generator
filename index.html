@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Code Generator</title>
+  <script src="https://cdn.rawgit.com/davidshimjs/qrcodejs/gh-pages/qrcode.min.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-dark@4/dark.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #2b5876, #4e4376);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: #fff;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.1);
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3);
+      text-align: center;
+      animation: fadeIn 0.8s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+      font-size: 26px;
+      margin-bottom: 20px;
+      letter-spacing: 1px;
+      font-weight: 600;
+    }
+
+    .input {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      background: rgba(255, 255, 255, 0.85);
+      font-size: 15px;
+      margin-bottom: 20px;
+    }
+
+    .button {
+      width: 150px;
+      padding: 10px;
+      border-radius: 8px;
+      background: #ffdd57;
+      color: #000;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 4px 0 #c2a736;
+    }
+
+    .button:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #c2a736;
+    }
+
+    .qrcode {
+      margin-top: 25px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .download {
+      display: none;
+      margin-top: 15px;
+      background: #00e676;
+      box-shadow: 0 4px 0 #0dad55;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>QR Code Generator</h2>
+    <input type="text" class="input" id="input" placeholder="Enter URL here" />
+    <button class="button" onclick="generateQr()">Generate QR</button>
+
+    <div class="qrcode">
+      <div id="qrdiv"></div>
+      <button class="button download" onclick="downloadQR()">Download QR</button>
+    </div>
+  </div>
+
+  <script>
+    function isValidURL(str) {
+      var pattern = new RegExp(
+        "^(https?:\\/\\/)?" +
+          "((([a-z\\d]([a-z\\d-]*[a-z\\d])*)\\.)+[a-z]{2,}|" +
+          "((\\d{1,3}\\.){3}\\d{1,3}))" +
+          "(\\:\\d+)?(\\/[-a-z\\d%_.~+]*)*" +
+          "(\\?[;&a-z\\d%_.~+=-]*)?" +
+          "(\\#[-a-z\\d_]*)?$",
+        "i"
+      );
+      return pattern.test(str);
+    }
+
+    function generateQr() {
+      var url = document.getElementById("input").value;
+      var qrdiv = document.getElementById("qrdiv");
+      var downloadButton = document.querySelector(".download");
+
+      if (url.trim() === "") {
+        Swal.fire("Please enter a valid URL");
+        return;
+      }
+
+      if (!isValidURL(url)) {
+        Swal.fire("Invalid URL Format");
+        return;
+      }
+
+      qrdiv.innerHTML = "";
+      new QRCode(qrdiv, { text: url, width: 200, height: 200 });
+      downloadButton.style.display = "block";
+    }
+
+    function downloadQR() {
+      var qrdiv = document.getElementById("qrdiv");
+      var qrImage = qrdiv.querySelector("img");
+
+      if (qrImage) {
+        var downloadLink = document.createElement("a");
+        downloadLink.href = qrImage.src;
+        downloadLink.download = "qrcode.png";
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+      } else {
+        Swal.fire("Generate a QR code first");
+      }
+    }
+  </script>
+</body>
+</html>
